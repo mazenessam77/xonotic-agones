@@ -1,0 +1,31 @@
+# A Fleet keeps a pool of warm, identical GameServers. Agones replaces
+# allocated/finished servers automatically so there is always capacity.
+# Replace the image with your ECR URI.
+apiVersion: agones.dev/v1
+kind: Fleet
+metadata:
+  name: xonotic
+spec:
+  replicas: 2
+  template:
+    spec:
+      ports:
+        - name: game
+          portPolicy: Dynamic
+          containerPort: 26000
+          protocol: UDP
+      health:
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        failureThreshold: 3
+      template:
+        spec:
+          containers:
+            - name: xonotic
+              image: 498341975421.dkr.ecr.eu-central-1.amazonaws.com/xonotic-server:0.1.0
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                limits:
+                  memory: 1Gi

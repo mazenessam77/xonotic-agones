@@ -1,0 +1,27 @@
+# A single standalone GameServer, used once to prove the image + SDK wiring
+# works before moving to a Fleet. Replace the image with your ECR URI.
+apiVersion: agones.dev/v1
+kind: GameServer
+metadata:
+  generateName: xonotic-
+spec:
+  ports:
+    - name: game
+      portPolicy: Dynamic      # Agones picks a free host port in 7000-8000
+      containerPort: 26000     # Xonotic listens here inside the container
+      protocol: UDP
+  health:
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    failureThreshold: 3
+  template:
+    spec:
+      containers:
+        - name: xonotic
+          image: 498341975421.dkr.ecr.eu-central-1.amazonaws.com/xonotic-server:0.1.0
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
